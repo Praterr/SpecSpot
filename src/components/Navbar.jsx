@@ -1,6 +1,6 @@
 // src/components/Navbar.jsx - FIXED POSITION (Stays at top when scrolling)
 import React, { useState } from 'react';
-import { Menu, X, Monitor, TrendingUp, GitCompare, List, DollarSign, Moon, Sun } from 'lucide-react';
+import { Menu, X, Monitor, TrendingUp, GitCompare, List, DollarSign, Moon, Sun,Heart } from 'lucide-react';
 
 const Navbar = ({ navigate, currentPage, compareCount, userBudget, onSetBudget, darkMode, setDarkMode }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -9,7 +9,9 @@ const Navbar = ({ navigate, currentPage, compareCount, userBudget, onSetBudget, 
     { id: 'home', label: 'Home', icon: Monitor },
     { id: 'browse', label: 'Browse', icon: List },
     { id: 'compare', label: `Compare ${compareCount > 0 ? `(${compareCount})` : ''}`, icon: GitCompare },
-    { id: 'rankings', label: 'Rankings', icon: TrendingUp }
+    { id: 'rankings', label: 'Rankings', icon: TrendingUp },
+    { id: 'wishlist', label: 'Wishlist', icon: Heart }
+
   ];
 
   return (

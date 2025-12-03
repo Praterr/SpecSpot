@@ -1,7 +1,8 @@
 // src/pages/Browse.jsx
-import React, { useState, useMemo } from 'react';
-import { Search, Filter, X, Star, ChevronDown, Plus, Check } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Search, Filter, X, Star, ChevronDown, Plus, Check, Heart, HeartBroken } from 'lucide-react';
 import { laptopsData, categories, brands } from '../data/laptops';
+import { addToWishlist, removeFromWishlist, isInWishlist } from '../utils/wishlistHelper';
 
 const Browse = ({ navigate, addToCompare, compareList, darkMode }) => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -11,6 +12,33 @@ const Browse = ({ navigate, addToCompare, compareList, darkMode }) => {
   const [minRam, setMinRam] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
   const [sortBy, setSortBy] = useState('score');
+  const [wishlist, setWishlist] = useState({}); // store laptopId: true/false
+
+  // Load wishlist state
+  useEffect(() => {
+    const loadWishlist = async () => {
+      const newState = {};
+      for (let laptop of laptopsData) {
+        newState[laptop.id] = await isInWishlist(laptop.id);
+      }
+      setWishlist(newState);
+    };
+    loadWishlist();
+  }, []);
+
+  const toggleWishlist = async (laptop) => {
+    if (wishlist[laptop.id]) {
+      const data = await removeFromWishlist(laptop.id);
+      if (data.success) {
+        setWishlist(prev => ({ ...prev, [laptop.id]: false }));
+      }
+    } else {
+      const data = await addToWishlist(laptop);
+      if (data.success) {
+        setWishlist(prev => ({ ...prev, [laptop.id]: true }));
+      }
+    }
+  };
 
   const filteredLaptops = useMemo(() => {
     let filtered = laptopsData.filter(laptop => {
@@ -42,13 +70,11 @@ const Browse = ({ navigate, addToCompare, compareList, darkMode }) => {
     setSearchTerm('');
     setSelectedCategory('All');
     setSelectedBrand('All');
-    setPriceRange([0, 5000]);
+    setPriceRange([0, 300000]);
     setMinRam(0);
   };
 
-  const isInCompareList = (laptopId) => {
-    return compareList.some(l => l.id === laptopId);
-  };
+  const isInCompareList = (laptopId) => compareList.some(l => l.id === laptopId);
 
   const currentStyles = darkMode ? darkStyles : styles;
 
@@ -194,6 +220,8 @@ const Browse = ({ navigate, addToCompare, compareList, darkMode }) => {
 
                 <div style={styles.footer}>
                   <span style={styles.price}>₹{laptop.price.toLocaleString()}</span>
+                  
+                  {/* Compare Button */}
                   <button
                     onClick={() => addToCompare(laptop)}
                     disabled={compareList.length >= 2 || isInCompareList(laptop.id)}
@@ -214,6 +242,19 @@ const Browse = ({ navigate, addToCompare, compareList, darkMode }) => {
                         Compare
                       </>
                     )}
+                  </button>
+
+                  {/* Wishlist Heart */}
+                  <button
+                    onClick={() => toggleWishlist(laptop)}
+                    style={{
+                      ...styles.compareButton,
+                      backgroundColor: wishlist[laptop.id] ? '#dcfce7' : '#fff',
+                      color: wishlist[laptop.id] ? '#16a34a' : '#2563eb'
+                    }}
+                  >
+                    {wishlist[laptop.id] ? <Heart size={16} fill="#16a34a" /> : <Heart size={16} />}
+                    {wishlist[laptop.id] ? 'Wishlisted' : 'Add'}
                   </button>
                 </div>
               </div>

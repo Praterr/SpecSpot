@@ -9,6 +9,7 @@ import Rankings from './pages/Rankings';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import BudgetModal from './components/BudgetModal';
+import Wishlist from './pages/Wishlist';
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home');
@@ -86,6 +87,12 @@ function App() {
           userBudget={userBudget}
           darkMode={darkMode}
         />;
+      case 'wishlist':
+        return <Wishlist
+          navigate={navigate} 
+          userBudget={userBudget} 
+          darkMode={darkMode} />;
+  
       default:
         return <Home 
           navigate={navigate} 
